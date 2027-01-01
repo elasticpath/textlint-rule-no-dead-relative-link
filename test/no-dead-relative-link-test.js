@@ -3,6 +3,40 @@ import validateRelativeLinks from '../src/no-dead-relative-link';
 import path from 'path';
 const tester = new TextLintTester();
 
+const generatedLinks = path.resolve("./test/fixtures/testFiles/generatedLinks.md");
+tester.run("ignore-patterns", validateRelativeLinks, {
+    valid: [
+        {
+            inputPath: generatedLinks,
+            options: {
+                "ignore-patterns": ["^generated/.*\\.html#", "^\\.\\./runtime/"],
+                "resolve-as-markdown": [".html"],
+                "route-map": [{ source: "^generated/", destination: "missing/" }]
+            }
+        }
+    ],
+    invalid: [
+        {
+            inputPath: generatedLinks,
+            options: {},
+            errors: [
+                { message: "guide.html does not exist", line: 1 },
+                { message: "data.json does not exist", line: 2 }
+            ]
+        },
+        {
+            inputPath: generatedLinks,
+            options: { "ignore-patterns": ["^generated/"] },
+            errors: [{ message: "data.json does not exist", line: 2 }]
+        },
+        {
+            inputPath: path.resolve("./test/fixtures/testFiles/invalidLinkTest.md"),
+            options: { "ignore-patterns": [".*"] },
+            errors: [{ message: "Anchor #valid-links does not exist in invalidLinkTest.md", line: 4 }]
+        }
+    ]
+});
+
 tester.run(
     "no-dead-relative-links: with resolve-as-markdown option",
     {

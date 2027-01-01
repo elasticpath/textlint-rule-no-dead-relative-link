@@ -19,20 +19,25 @@ export default function(context, options) {
     }, () => handler(context, options));
 }
 
-function handler(context, options) {
+function handler(context, options = {}) {
+    const { "ignore-patterns": patterns = [] } = options;
+    if (!Array.isArray(patterns) || patterns.some(pattern => typeof pattern !== "string")) {
+        throw new TypeError("ignore-patterns must be an array of regular expression strings");
+    }
+    const ignoredLinks = patterns.map(pattern => new RegExp(pattern));
     return {
         [context.Syntax.Link] (linkNode) {
-            return validateLinkNode(linkNode, context, options);
+            return validateLinkNode(linkNode, context, options, ignoredLinks);
         }
     }
 }
 
-async function validateLinkNode(linkNode, context, options) {
+async function validateLinkNode(linkNode, context, options, ignoredLinks) {
     if (!linkNode.url || externalLinkRegex.test(linkNode.url)) {
         return;
     } else if (linkNode.url[0] === '#') {
         return validateAnchorLink(context.getFilePath(), linkNode.url.slice(1), linkNode, context);
-    } else {
+    } else if (!ignoredLinks.some(pattern => pattern.test(linkNode.url))) {
         return validateRelativeLink(linkNode, context, options);
     }
 }

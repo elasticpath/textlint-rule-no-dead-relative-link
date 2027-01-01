@@ -50,6 +50,27 @@ textlint --rule @elasticpath/textlint-rule-no-dead-relative-link README.md
 
 ## Options
 
+### ignore-patterns
+
+Use an array of regular expression strings to skip relative links to files
+generated at runtime. For example, this configuration skips links under
+`generated/` and `../runtime/`:
+
+```json
+{
+    "rules": {
+        "@elasticpath/no-dead-relative-link": {
+            "ignore-patterns": ["^generated/", "^\\.\\./runtime/"]
+        }
+    }
+}
+```
+
+A match against the original link URL (including any query or fragment)
+skips file and anchor checks for that link before `resolve-as-markdown` or
+`route-map` runs. Same-document anchors such as `#intro` are still checked.
+The default is an empty list.
+
 ### resolve-as-markdown
 
 This option takes an array of file extension values and treats files with those extensions as if they are markdown files.  
